@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Visual Pipeline — Dietary & Budget Expert System</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: #0f1021;
+      color: #f4f2ff;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #4f22d6, #7b42f6);
+      padding: 22px 26px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(123, 66, 246, 0.3);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .header h1 { margin: 0 0 5px; font-size: 22px; }
+    .header p { margin: 0; font-size: 13.5px; opacity: 0.9; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: none;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+    button:hover { transform: translateY(-1px); }
+    .btn-run { background: #22c55e; color: #052e16; }
+    .btn-refuse { background: #ef4444; color: #fff; }
+    .btn-reset { background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+
+    .stage-board {
+      background: #171933;
+      border: 1px solid #2c2f59;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow-x: auto;
+    }
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 28px 34px;
+      position: relative;
+      z-index: 2;
+    }
+    .node {
+      background: #202347;
+      border: 2px solid #35396e;
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      transition: all 0.35s ease;
+    }
+    .node .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #30356b;
+      color: #c4b5fd;
+      margin-bottom: 8px;
+    }
+    .node h3 { margin: 0 0 6px; font-size: 16px; color: #fff; }
+    .node p { margin: 0; font-size: 13px; color: #b8b5d6; line-height: 1.45; }
+
+    /* Active Glow States */
+    .node.active {
+      border-color: #a855f7;
+      background: #2b235a;
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.55);
+      transform: scale(1.02);
+    }
+    .node.active .tag { background: #9333ea; color: #fff; }
+
+    .node.done {
+      border-color: #22c55e;
+      background: #17332b;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
+    }
+    .node.done .tag { background: #16a34a; color: #fff; }
+
+    .node.danger {
+      border-color: #ef4444;
+      background: #3b1822;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
+      transform: scale(1.03);
+    }
+    .node.danger .tag { background: #dc2626; color: #fff; }
+
+    /* Animated Signal Connector Bar inside each node */
+    .signal-track {
+      height: 5px;
+      background: #14162e;
+      border-radius: 999px;
+      margin-top: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .signal-pulse {
+      height: 100%;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, #38bdf8, #a855f7, transparent);
+      border-radius: 999px;
+      position: absolute;
+      left: -45%;
+      opacity: 0;
+    }
+    .node.active .signal-pulse {
+      opacity: 1;
+      animation: moveSignal 0.9s linear infinite;
+    }
+    .node.danger .signal-pulse {
+      opacity: 1;
+      background: linear-gradient(90deg, transparent, #f87171, #ef4444, transparent);
+      animation: moveSignal 0.7s linear infinite;
+    }
+    @keyframes moveSignal {
+      0% { left: -45%; }
+      100% { left: 105%; }
+    }
+
+    /* Flow Arrow Badges */
+    .flow-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: #c4b5fd;
+    }
+    .arrow-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #23264d;
+      border: 1px solid #3c407a;
+      transition: all 0.3s;
+    }
+    .arrow-pill.lit {
+      background: #7c3aed;
+      color: #fff;
+      border-color: #c084fc;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.7);
+    }
+
+    .output-panel {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .pipeline-grid { grid-template-columns: 1fr; }
+      .output-panel { grid-template-columns: 1fr; }
+    }
+    .box {
+      background: #171933;
+      border: 1px solid #2c2f59;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .box h3 { margin: 0 0 10px; font-size: 16px; color: #c4b5fd; }
+    .log-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .log-list li {
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      border-radius: 8px;
+      background: #202347;
+      border-left: 3px solid #7c3aed;
+      animation: fadeIn 0.3s ease;
+    }
+    .log-list li.refuse-item { border-left-color: #ef4444; background: #331922; }
+    .log-list li.ok-item { border-left-color: #22c55e; background: #163029; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-card {
+      background: #202347;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Expert System Live Signal Pipeline</h1>
+        <p>Visual Execution Flow: Working Memory &rarr; Knowledge Base &rarr; Safety Gate &rarr; Forward Chaining &rarr; 7-Day Plan Output</p>
+      </div>
+      <div class="controls">
+        <button class="btn-run" id="runNormalBtn">&#9654; Run Normal Pipeline</button>
+        <button class="btn-refuse" id="runRefuseBtn">&#9888; Test Safety Refusal (R0)</button>
+        <button class="btn-reset" id="resetBtn">&#8635; Reset</button>
+      </div>
+    </div>
+
+    <div class="stage-board">
+      <div class="flow-banner">
+        <span class="arrow-pill" id="sig1">Signal 1: User Facts</span>
+        <span>&#10140;</span>
+        <span class="arrow-pill" id="sig2">Signal 2: KB Load</span>
+        <span>&#10140;</span>
+        <span class="arrow-pill" id="sig3">Signal 3: R0 Guardrail</span>
+        <span>&#10140;</span>
+        <span class="arrow-pill" id="sig4">Signal 4: Rules R1–R8</span>
+        <span>&#10140;</span>
+        <span class="arrow-pill" id="sig5">Signal 5: Math & 7-Day Plan</span>
+        <span>&#10140;</span>
+        <span class="arrow-pill" id="sig6">Signal 6: Final Output</span>
+      </div>
+
+      <div class="pipeline-grid">
+        <div class="node" id="node1">
+          <span class="tag">Agent / Stage 1</span>
+          <h3>Working Memory (User Inputs)</h3>
+          <p>Collects Age (22), Weight (60kg), Budget (Low), Selected Ingredients, Goal, and Query.</p>
+          <div class="signal-track"><div class="signal-pulse"></div></div>
+        </div>
+
+        <div class="node" id="node2">
+          <span class="tag">Agent / Stage 2</span>
+          <h3>Knowledge Base (`DEFAULT_KB`)</h3>
+          <p>Loads structured WHO/USDA dietary rules, budget tiers, and macro ratios from JS/localStorage.</p>
+          <div class="signal-track"><div class="signal-pulse"></div></div>
+        </div>
+
+        <div class="node" id="node3">
+          <span class="tag">Agent / Stage 3</span>
+          <h3>Clinical Safety Gate (`Rule R0`)</h3>
+          <p>Checks red-flag conditions first. Refuses meal plan & refers to doctor if high-risk condition exists.</p>
+          <div class="signal-track"><div class="signal-pulse"></div></div>
+        </div>
+
+        <div class="node" id="node4">
+          <span class="tag">Agent / Stage 4</span>
+          <h3>Forward-Chaining Engine (`R1–R8`)</h3>
+          <p>Evaluates domain check (`R1`), budget tier (`R2–R4`), ingredients (`R8`), and dietary goal (`R5–R7`).</p>
+          <div class="signal-track"><div class="signal-pulse"></div></div>
+        </div>
+
+        <div class="node" id="node5">
+          <span class="tag">Agent / Stage 5</span>
+          <h3>Macro Math & 7-Day Planner (`R9–R12`)</h3>
+          <p>Computes `4/4/9 kcal/g` macros, age/weight calories (`R11`), 7-day plan (`R12`), and query (`R10`).</p>
+          <div class="signal-track"><div class="signal-pulse"></div></div>
+        </div>
+
+        <div class="node" id="node6">
+          <span class="tag">Agent / Stage 6</span>
+          <h3>Explainable Output & Chart</h3>
+          <p>Renders 7-Day Diet Plan, Calorie/Macro Chart, Query Answer, and Fired-Rules Trace.</p>
+          <div class="signal-track"><div class="signal-pulse"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="output-panel">
+      <div class="box">
+        <h3>Live Signal & Fired-Rules Execution Log</h3>
+        <ul class="log-list" id="signalLog">
+          <li>Click <strong>"Run Normal Pipeline"</strong> or <strong>"Test Safety Refusal (R0)"</strong> to watch live signals move across agents.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3>Generated Output Preview</h3>
+        <div class="result-card" id="outputPreview">
+          Waiting for pipeline signal...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timers = [];
+
+    function clearAllTimers() {
+      timers.forEach((t) => clearTimeout(t));
+      timers = [];
+    }
+
+    function resetPipeline() {
+      clearAllTimers();
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById("node" + i).className = "node";
+        document.getElementById("sig" + i).className = "arrow-pill";
+      }
+      document.getElementById("signalLog").innerHTML =
+        '<li>Pipeline reset. Click a button above to start signal simulation.</li>';
+      document.getElementById("outputPreview").innerHTML =
+        'Waiting for pipeline signal...';
+    }
+
+    function addLog(text, cls = "") {
+      const ul = document.getElementById("signalLog");
+      const li = document.createElement("li");
+      if (cls) li.className = cls;
+      li.innerHTML = text;
+      ul.appendChild(li);
+    }
+
+    function runNormalPipeline() {
+      resetPipeline();
+      document.getElementById("signalLog").innerHTML = "";
+
+      const steps = [
+        {
+          delay: 100,
+          node: 1,
+          log: "<strong>[Signal 1] Working Memory:</strong> Facts received -> Age: 22, Weight: 60kg, Budget: Low, Ingredients: Eggs, Lentils, Wheat, Goal: Weight Gain.",
+          preview: "<strong>Stage 1 Active:</strong> Packaging user inputs into Working Memory..."
+        },
+        {
+          delay: 1000,
+          prevDone: 1,
+          node: 2,
+          log: "<strong>[Signal 2] Knowledge Base:</strong> Loaded <code>DEFAULT_KB</code> rules & 4/4/9 kcal/g macro ratios.",
+          preview: "<strong>Stage 2 Active:</strong> Matching facts against Knowledge Base..."
+        },
+        {
+          delay: 1900,
+          prevDone: 2,
+          node: 3,
+          log: "<strong>[Signal 3] Safety Gate (R0 & R1):</strong> No red-flag medical condition detected -> Safe to proceed.",
+          preview: "<strong>Stage 3 Passed:</strong> Clinical safety guardrail cleared (`R1`)."
+        },
+        {
+          delay: 2800,
+          prevDone: 3,
+          node: 4,
+          log: "<strong>[Signal 4] Forward Chaining (R2, R8, R6):</strong> Low Budget (-100 kcal) + Matched Ingredients + Weight Gain Goal fired.",
+          preview: "<strong>Stage 4 Active:</strong> Firing IF–THEN dietary rules..."
+        },
+        {
+          delay: 3700,
+          prevDone: 4,
+          node: 5,
+          log: "<strong>[Signal 5] Math & 7-Day Planner (R11, R9, R12, R10):</strong> 2,350 kcal/day (16,450 kcal/week) | Protein: 151g, Carbs: 306g, Fat: 60g.",
+          preview: "<strong>Stage 5 Active:</strong> Calculating macros & generating Day 1–Day 7 plan..."
+        },
+        {
+          delay: 4600,
+          prevDone: 5,
+          node: 6,
+          finishLast: true,
+          cls: "ok-item",
+          log: "<strong>[Signal 6] Output Complete:</strong> 7-Day Diet Plan, Macro Chart & Explainable Trace delivered!",
+          preview: `
+            <strong>Status:</strong> Approved (7-Day Weekly Plan)<br/>
+            <strong>Target:</strong> 2,350 kcal/day (16,450 kcal/week)<br/>
+            <strong>Macros:</strong> 306g Carbs | 151g Protein | 60g Fats<br/>
+            <strong>Day 1–7 Sample:</strong> 2 eggs + 2 rotis + milk | Rice/roti + daal/chicken + sabzi [Available: Eggs, Lentils, Wheat]<br/>
+            <strong>Fired Rules:</strong> R1 &rarr; R2 &rarr; R8 &rarr; R6 &rarr; R11 &rarr; R9 &rarr; R12
+          `
+        }
+      ];
+
+      steps.forEach((s) => {
+        const t = setTimeout(() => {
+          if (s.prevDone) {
+            document.getElementById("node" + s.prevDone).className = "node done";
+          }
+          const currentEl = document.getElementById("node" + s.node);
+          currentEl.className = s.finishLast ? "node done" : "node active";
+          document.getElementById("sig" + s.node).className = "arrow-pill lit";
+          addLog(s.log, s.cls || "");
+          document.getElementById("outputPreview").innerHTML = s.preview;
+        }, s.delay);
+        timers.push(t);
+      });
+    }
+
+    function runRefusalPipeline() {
+      resetPipeline();
+      document.getElementById("signalLog").innerHTML = "";
+
+      timers.push(setTimeout(() => {
+        document.getElementById("node1").className = "node active";
+        document.getElementById("sig1").className = "arrow-pill lit";
+        addLog("<strong>[Signal 1] Working Memory:</strong> Red-flag selected -> <em>Uncontrolled Diabetes / Severe Kidney Disease</em>.");
+        document.getElementById("outputPreview").innerHTML = "<strong>Stage 1 Active:</strong> High-risk symptom detected in input...";
+      }, 100));
+
+      timers.push(setTimeout(() => {
+        document.getElementById("node1").className = "node done";
+        document.getElementById("node2").className = "node active";
+        document.getElementById("sig2").className = "arrow-pill lit";
+        addLog("<strong>[Signal 2] Knowledge Base:</strong> Loaded clinical boundary rule <code>R0</code>.");
+      }, 950));
+
+      timers.push(setTimeout(() => {
+        document.getElementById("node2").className = "node done";
+        document.getElementById("node3").className = "node danger";
+        document.getElementById("sig3").className = "arrow-pill lit";
+        addLog("<strong>[Signal 3 — STOP] Rule R0 Fired:</strong> Serious medical condition detected &rarr; Pipeline halted! Automated diet plan refused.", "refuse-item");
+        document.getElementById("outputPreview").innerHTML = `
+          <strong style="color:#f87171;">Advisory Refusal (Rule R0 Triggered)</strong><br/>
+          Pipeline stopped at Stage 3.<br/>
+          <strong>Action:</strong> Automated diet plan blocked; user referred to a qualified doctor or registered dietitian.
+        `;
+      }, 1850));
+    }
+
+    document.getElementById("runNormalBtn").addEventListener("click", runNormalPipeline);
+    document.getElementById("runRefuseBtn").addEventListener("click", runRefusalPipeline);
+    document.getElementById("resetBtn").addEventListener("click", resetPipeline);
+  </script>
+</body>
+</html>

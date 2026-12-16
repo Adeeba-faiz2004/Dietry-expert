@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Good Dietary & Budget Expert System</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: #f5f2fb;
+      color: #1f1933;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #5e2ced, #7b42f6);
+      color: #fff;
+      padding: 26px 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(94, 44, 237, 0.22);
+      margin-bottom: 20px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; }
+    .hero p { margin: 0 0 16px; opacity: 0.92; font-size: 14px; }
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.24); }
+    .card {
+      background: #fff;
+      border: 1px solid #e5ddf7;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px rgba(31, 25, 51, 0.04);
+    }
+    .card h3 {
+      margin: 0 0 14px;
+      color: #4b1fd1;
+      font-size: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .option-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border: 1px solid #e2daf5;
+      border-radius: 9px;
+      background: #fcfbfe;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .option-box:hover { border-color: #7b42f6; background: #f7f3ff; }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d5c9f0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #3a2e5c;
+    }
+    .row-flex {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .row-flex > * { flex: 1; min-width: 170px; }
+    .btn-primary {
+      background: #5e2ced;
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #4c1fd1; }
+    .btn-secondary {
+      background: #f1edf9;
+      color: #2f254d;
+      border: 1px solid #d9cef2;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e5def5; }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      background: #ede6ff;
+      color: #4f1ed8;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-right: 6px;
+      margin-bottom: 10px;
+    }
+    .plan-box {
+      background: #eefbf3;
+      border-left: 4px solid #16a34a;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .plan-box h3 { color: #15803d; margin-top: 0; }
+    .meal-item {
+      background: #fff;
+      border: 1px solid #d6f3e0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .day-card {
+      background: #fff;
+      border: 1px solid #ccefd9;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .day-card h4 {
+      margin: 0 0 6px;
+      color: #15803d;
+      font-size: 14.5px;
+    }
+    .day-card p {
+      margin: 4px 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #f8f5ff;
+      border: 1px solid #e3d8fa;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stat-card .val {
+      font-size: 20px;
+      font-weight: 700;
+      color: #5222d8;
+    }
+    .stat-card .lbl {
+      font-size: 12px;
+      color: #5b5175;
+      margin-top: 3px;
+    }
+    .query-box {
+      background: #eef5ff;
+      border-left: 4px solid #2563eb;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .trace-box {
+      background: #f8f5ff;
+      border: 1px solid #e1d6fa;
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .trace-box h4 { margin: 0 0 8px; color: #4b1fd1; }
+    .trace-box ul { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; }
+    .refusal-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      color: #7f1d1d;
+    }
+    .chart-wrap {
+      max-width: 520px;
+      margin: 12px auto 18px;
+      background: #fff;
+      border: 1px solid #ebe4fa;
+      border-radius: 10px;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>Good Dietary & Budget Expert System</h1>
+      <p>Editable Rule-Based Advisor with Age/Weight Personalization, Ingredient & Budget Customization, Query Support & Macro Math</p>
+      <button type="button" class="btn-outline-light" id="toggleEditorBtn">Edit Ingredients, Budget & Rules</button>
+    </div>
+
+    <!-- Collapsible Editable Knowledge Base Panel -->
+    <div class="card hidden" id="kbEditorPanel">
+      <h3>1. Add or Edit Available Ingredients</h3>
+      <div class="row-flex">
+        <input type="text" id="newIngredientInput" placeholder="Add new ingredient (e.g., Oats / Daliya)" />
+        <button type="button" class="btn-secondary" id="addIngredientBtn">Add Ingredient</button>
+      </div>
+      <div class="row-flex">
+        <select id="editIngredientSelect"></select>
+        <input type="text" id="editIngredientNameInput" placeholder="Updated ingredient name" />
+        <button type="button" class="btn-secondary" id="updateIngredientBtn">Update Ingredient Name</button>
+      </div>
+
+      <h3>2. Edit Budget Tier Label & Calorie Adjustment</h3>
+      <div class="row-flex">
+        <select id="editBudgetSelect">
+          <option value="low">Low Budget Tier</option>
+          <option value="medium">Moderate Budget Tier</option>
+          <option value="high">Flexible Budget Tier</option>
+        </select>
+        <input type="text" id="editBudgetLabelInput" placeholder="Budget tier label" />
+        <input type="number" id="editBudgetCalInput" placeholder="Calorie adjustment (e.g., -100)" />
+        <button type="button" class="btn-secondary" id="saveBudgetBtn">Save Budget Settings</button>
+      </div>
+
+      <h3>3. Edit Meal Plan Rules by Goal</h3>
+      <div class="row-flex">
+        <select id="editGoalSelect">
+          <option value="balanced">Balanced Maintenance</option>
+          <option value="weight_loss">Weight Loss</option>
+          <option value="weight_gain">Weight Gain</option>
+        </select>
+        <input type="text" id="editGoalBreakfast" placeholder="Breakfast rule" />
+        <input type="text" id="editGoalLunch" placeholder="Lunch rule" />
+        <input type="text" id="editGoalDinner" placeholder="Dinner rule" />
+        <input type="text" id="editGoalSnack" placeholder="Snack rule" />
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn-primary" id="saveGoalRulesBtn">Save Goal Meal Rules</button>
+        <button type="button" class="btn-secondary" id="resetKbBtn">Reset Default KB</button>
+      </div>
+    </div>
+
+    <!-- Step 1: Red-Flag Clinical Safety Check -->
+    <div class="card">
+      <h3>1. Clinical Safety Check (Select any active serious condition)</h3>
+      <div class="grid-2" id="redFlagsGroup">
+        <label class="option-box"><input type="checkbox" class="red-flag-item" value="Severe Kidney Disease / Dialysis" /> Severe Kidney Disease / Dialysis</label>
+        <label class="option-box"><input type="checkbox" class="red-flag-item" value="Uncontrolled Diabetes / Severe Low Blood Sugar" /> Uncontrolled Diabetes / Severe Low Blood Sugar</label>
+        <label class="option-box"><input type="checkbox" class="red-flag-item" value="Chest Pain / Fainting / Acute Illness" /> Chest Pain / Fainting / Acute Illness</label>
+        <label class="option-box"><input type="checkbox" class="red-flag-item" value="High-Risk Pregnancy / Eating Disorder" /> High-Risk Pregnancy / Eating Disorder</label>
+        <label class="option-box"><input type="checkbox" id="noneOfTheseCb" checked /> None of these (No Serious Condition)</label>
+      </div>
+    </div>
+
+    <!-- Step 2: Age & Current Weight Profile -->
+    <div class="card">
+      <h3>2. Personal Profile: Age & Current Weight</h3>
+      <div class="row-flex" style="margin-bottom: 0;">
+        <div>
+          <label class="field-label" for="userAge">Age (Years)</label>
+          <input type="number" id="userAge" min="10" max="100" value="22" placeholder="e.g., 22" />
+        </div>
+        <div>
+          <label class="field-label" for="userWeight">Current Weight (kg)</label>
+          <input type="number" id="userWeight" min="25" max="250" value="60" placeholder="e.g., 60" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Daily Food Budget -->
+    <div class="card">
+      <h3>3. What is your daily food budget tier?</h3>
+      <div class="grid-3" id="budgetGroup"></div>
+    </div>
+
+    <!-- Step 4: Available Ingredients -->
+    <div class="card">
+      <h3>4. Which ingredients do you have available? (Or type any extra ingredient not listed)</h3>
+      <div class="grid-3" id="ingredientsGroup" style="margin-bottom: 12px;"></div>
+      <input type="text" id="customItemsInput" placeholder="Other available item(s), e.g., Daliya, Chana, Palak (comma separated)" />
+    </div>
+
+    <!-- Step 5: Dietary Goal -->
+    <div class="card">
+      <h3>5. What is your primary dietary goal?</h3>
+      <div class="grid-3">
+        <label class="option-box"><input type="radio" name="goal" value="balanced" checked /> Balanced Healthy Maintenance</label>
+        <label class="option-box"><input type="radio" name="goal" value="weight_loss" /> Weight Loss (Light & High-Fiber)</label>
+        <label class="option-box"><input type="radio" name="goal" value="weight_gain" /> Weight Gain / Muscle Recovery</label>
+      </div>
+    </div>
+
+    <!-- Step 6: Guidance Type -->
+    <div class="card">
+      <h3>6. What type of dietary guidance do you need?</h3>
+      <div class="grid-3">
+        <label class="option-box"><input type="radio" name="planType" value="weekly" checked /> 7-Day Weekly Diet Plan</label>
+        <label class="option-box"><input type="radio" name="planType" value="full_day" /> Full Day Diet Plan</label>
+        <label class="option-box"><input type="radio" name="planType" value="single_meal" /> Quick Single Meal Suggestion</label>
+      </div>
+    </div>
+
+    <!-- Step 7: Dietary Question -->
+    <div class="card">
+      <h3>7. Have a specific dietary question / query? (Optional)</h3>
+      <input type="text" id="userQueryInput" placeholder="e.g., how much protein will I get? or what should I eat on low budget?" />
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+      <button type="button" class="btn-primary" id="runEngineBtn">Run Inference Engine</button>
+      <button type="button" class="btn-secondary" id="resetInputsBtn">Reset Inputs</button>
+    </div>
+
+    <!-- Output Area -->
+    <div class="card hidden" id="outputCard"></div>
+  </div>
+
+  <script src="rules_engine.js"></script>
+  <script>
+    let kb = loadKnowledgeBase();
+    let macroChartInstance = null;
+
+    // Sync "None of these" with serious condition checkboxes
+    const noneOfTheseCb = document.getElementById("noneOfTheseCb");
+    const redFlagItems = document.querySelectorAll(".red-flag-item");
+
+    noneOfTheseCb.addEventListener("change", () => {
+      if (noneOfTheseCb.checked) {
+        redFlagItems.forEach((el) => (el.checked = false));
+      }
+    });
+
+    redFlagItems.forEach((el) => {
+      el.addEventListener("change", () => {
+        const anySeriousChecked = Array.from(redFlagItems).some((item) => item.checked);
+        noneOfTheseCb.checked = !anySeriousChecked;
+      });
+    });
+
+    function renderDynamicControls() {
+      const budgetGroup = document.getElementById("budgetGroup");
+      budgetGroup.innerHTML = "";
+      ["low", "medium", "high"].forEach((key, idx) => {
+        const checked = idx === 0 ? "checked" : "";
+        budgetGroup.innerHTML += `
+          <label class="option-box">
+            <input type="radio" name="budget" value="${key}" ${checked} />
+            <span>${kb.budgets[key].label}</span>
+          </label>
+        `;
+      });
+
+      const ingGroup = document.getElementById("ingredientsGroup");
+      ingGroup.innerHTML = "";
+      kb.ingredients.forEach((item, idx) => {
+        const defaultChecked = idx < 3 || item.id === "veggies" ? "checked" : "";
+        ingGroup.innerHTML += `
+          <label class="option-box">
+            <input type="checkbox" class="ing-checkbox" value="${item.id}" ${defaultChecked} />
+            <span>${item.label}</span>
+          </label>
+        `;
+      });
+
+      const editIngSelect = document.getElementById("editIngredientSelect");
+      editIngSelect.innerHTML = "";
+      kb.ingredients.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.label;
+        editIngSelect.appendChild(opt);
+      });
+      if (kb.ingredients.length > 0) {
+        document.getElementById("editIngredientNameInput").value = kb.ingredients[0].label;
+      }
+
+      loadBudgetEditorFields();
+      loadGoalEditorFields();
+    }
+
+    function loadBudgetEditorFields() {
+      const key = document.getElementById("editBudgetSelect").value;
+      document.getElementById("editBudgetLabelInput").value = kb.budgets[key].label;
+      document.getElementById("editBudgetCalInput").value = kb.budgets[key].calorieAdj;
+    }
+
+    function loadGoalEditorFields() {
+      const key = document.getElementById("editGoalSelect").value;
+      const g = kb.goals[key];
+      document.getElementById("editGoalBreakfast").value = g.breakfast;
+      document.getElementById("editGoalLunch").value = g.lunch;
+      document.getElementById("editGoalDinner").value = g.dinner;
+      document.getElementById("editGoalSnack").value = g.snack;
+    }
+
+    document.getElementById("toggleEditorBtn").addEventListener("click", () => {
+      document.getElementById("kbEditorPanel").classList.toggle("hidden");
+    });
+
+    document.getElementById("editIngredientSelect").addEventListener("change", (e) => {
+      const found = kb.ingredients.find((i) => i.id === e.target.value);
+      if (found) document.getElementById("editIngredientNameInput").value = found.label;
+    });
+
+    document.getElementById("addIngredientBtn").addEventListener("click", () => {
+      const val = document.getElementById("newIngredientInput").value.trim();
+      if (!val) return;
+      const id = val.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString().slice(-3);
+      kb.ingredients.push({ id, label: val });
+      saveKnowledgeBase(kb);
+      document.getElementById("newIngredientInput").value = "";
+      renderDynamicControls();
+      Swal.fire({ icon: "success", title: "Ingredient Added", text: `"${val}" saved to Knowledge Base.`, timer: 1600, showConfirmButton: false });
+    });
+
+    document.getElementById("updateIngredientBtn").addEventListener("click", () => {
+      const id = document.getElementById("editIngredientSelect").value;
+      const newName = document.getElementById("editIngredientNameInput").value.trim();
+      if (!newName) return;
+      const item = kb.ingredients.find((i) => i.id === id);
+      if (item) {
+        item.label = newName;
+        saveKnowledgeBase(kb);
+        renderDynamicControls();
+        Swal.fire({ icon: "success", title: "Ingredient Updated", text: `Updated to "${newName}".`, timer: 1500, showConfirmButton: false });
+      }
+    });
+
+    document.getElementById("editBudgetSelect").addEventListener("change", loadBudgetEditorFields);
+
+    document.getElementById("saveBudgetBtn").addEventListener("click", () => {
+      const key = document.getElementById("editBudgetSelect").value;
+      const label = document.getElementById("editBudgetLabelInput").value.trim();
+      const cal = Number(document.getElementById("editBudgetCalInput").value);
+      if (label) kb.budgets[key].label = label;
+      if (!Number.isNaN(cal)) kb.budgets[key].calorieAdj = cal;
+      saveKnowledgeBase(kb);
+      renderDynamicControls();
+      Swal.fire({ icon: "success", title: "Budget Updated", text: "Budget tier settings saved.", timer: 1500, showConfirmButton: false });
+    });
+
+    document.getElementById("editGoalSelect").addEventListener("change", loadGoalEditorFields);
+
+    document.getElementById("saveGoalRulesBtn").addEventListener("click", () => {
+      const key = document.getElementById("editGoalSelect").value;
+      kb.goals[key].breakfast = document.getElementById("editGoalBreakfast").value.trim() || kb.goals[key].breakfast;
+      kb.goals[key].lunch = document.getElementById("editGoalLunch").value.trim() || kb.goals[key].lunch;
+      kb.goals[key].dinner = document.getElementById("editGoalDinner").value.trim() || kb.goals[key].dinner;
+      kb.goals[key].snack = document.getElementById("editGoalSnack").value.trim() || kb.goals[key].snack;
+      saveKnowledgeBase(kb);
+      Swal.fire({ icon: "success", title: "Goal Rules Saved", text: "Meal rules updated in Knowledge Base.", timer: 1500, showConfirmButton: false });
+    });
+
+    document.getElementById("resetKbBtn").addEventListener("click", () => {
+      kb = resetKnowledgeBase();
+      renderDynamicControls();
+      Swal.fire({ icon: "info", title: "Knowledge Base Reset", text: "Restored default ingredients, budgets, and meal rules.", timer: 1600, showConfirmButton: false });
+    });
+
+    document.getElementById("runEngineBtn").addEventListener("click", () => {
+      const redFlags = Array.from(document.querySelectorAll(".red-flag-item:checked")).map((el) => el.value);
+      const age = Number(document.getElementById("userAge").value) || 22;
+      const weight = Number(document.getElementById("userWeight").value) || 60;
+      const budget = document.querySelector('input[name="budget"]:checked')?.value || "low";
+      const ingredients = Array.from(document.querySelectorAll(".ing-checkbox:checked")).map((el) => el.value);
+      const customItems = document.getElementById("customItemsInput").value;
+      const goal = document.querySelector('input[name="goal"]:checked')?.value || "balanced";
+      const planType = document.querySelector('input[name="planType"]:checked')?.value || "weekly";
+      const query = document.getElementById("userQueryInput").value;
+
+      const result = runDietaryInference(
+        { redFlags, age, weight, budget, ingredients, customItems, goal, planType, query },
+        kb
+      );
+
+      const outputCard = document.getElementById("outputCard");
+      outputCard.classList.remove("hidden");
+
+      if (result.status === "refused") {
+        Swal.fire({
+          icon: "warning",
+          title: "Medical Safety Guardrail Triggered",
+          text: "Serious medical condition detected. Please consult a qualified doctor or registered dietitian."
+        });
+
+        outputCard.innerHTML = `
+          <div class="refusal-box">
+            <h3 style="color:#b91c1c; margin-top:0;">Advisory Refusal — Consult a Qualified Doctor or Dietitian</h3>
+            <p><strong>Detected Condition(s):</strong> ${result.redFlags.join(", ")}</p>
+            <p style="margin-bottom:0;">This expert system operates within a safe, non-clinical wellness boundary and does not generate automated diet plans for serious medical conditions or acute symptoms.</p>
+          </div>
+          <div class="trace-box">
+            <h4>Explainable Inference Trace (Fired Rules)</h4>
+            <ul>${result.firedRules.map((r) => `<li>${r}</li>`).join("")}</ul>
+          </div>
+        `;
+        return;
+      }
+
+      let mealsHtml = "";
+      let planTitle = `Suggested Dietary Plan (${result.goalName})`;
+
+      if (result.planType === "single_meal") {
+        mealsHtml = `<div class="meal-item"><strong>Quick Recommended Meal:</strong> ${result.meals.lunch}</div>`;
+      } else if (result.planType === "weekly" && Array.isArray(result.weeklyPlan)) {
+        planTitle = `Suggested 7-Day Dietary Plan (${result.goalName})`;
+        mealsHtml = result.weeklyPlan
+          .map(
+            (d) => `
+            <div class="day-card">
+              <h4>${d.day}</h4>
+              <p><strong>Breakfast:</strong> ${d.breakfast}</p>
+              <p><strong>Lunch:</strong> ${d.lunch}</p>
+              <p><strong>Dinner:</strong> ${d.dinner}</p>
+              <p><strong>Healthy Snack:</strong> ${d.snack}</p>
+            </div>
+          `
+          )
+          .join("");
+      } else {
+        mealsHtml = `
+          <div class="meal-item"><strong>Breakfast:</strong> ${result.meals.breakfast}</div>
+          <div class="meal-item"><strong>Lunch:</strong> ${result.meals.lunch}</div>
+          <div class="meal-item"><strong>Dinner:</strong> ${result.meals.dinner}</div>
+          <div class="meal-item"><strong>Healthy Snack:</strong> ${result.meals.snack}</div>
+        `;
+      }
+
+      const queryHtml = result.queryAnswer
+        ? `
+          <div class="query-box">
+            <strong>Query Response</strong><br />
+            <strong>Your Query:</strong> ${result.query}<br />
+            <strong>Answer:</strong> ${result.queryAnswer}
+          </div>
+        `
+        : "";
+
+      outputCard.innerHTML = `
+        <div>
+          <span class="badge">Rule-Based Recommendation Generated</span>
+          <span class="badge">${result.math.isProteinRich ? "Protein-Rich Focus" : "Balanced Macro Focus"}</span>
+          <span class="badge">Profile: ${result.math.safeAge} yrs | ${result.math.safeWeight} kg</span>
+          <span class="badge">${result.planType === "weekly" ? "7-Day Plan" : result.planType === "single_meal" ? "Single Meal" : "Full Day Plan"}</span>
+        </div>
+
+        <div class="plan-box">
+          <h3>${planTitle}</h3>
+          ${mealsHtml}
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="val">${result.math.calories} kcal</div><div class="lbl">Daily Target (${result.math.weeklyCalories} / wk)</div></div>
+          <div class="stat-card"><div class="val">${result.math.carbsGrams}g</div><div class="lbl">Carbohydrates</div></div>
+          <div class="stat-card"><div class="val">${result.math.proteinGrams}g</div><div class="lbl">Protein</div></div>
+          <div class="stat-card"><div class="val">${result.math.fatGrams}g</div><div class="lbl">Healthy Fats</div></div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="macroChart" height="170"></canvas>
+        </div>
+
+        ${queryHtml}
+
+        <div class="trace-box">
+          <h4>Explainable Inference Trace (Fired Rules)</h4>
+          <ul>${result.firedRules.map((r) => `<li>${r}</li>`).join("")}</ul>
+        </div>
+      `;
+
+      const ctx = document.getElementById("macroChart").getContext("2d");
+      if (macroChartInstance) macroChartInstance.destroy();
+      macroChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Carbohydrates (g)", "Protein (g)", "Fats (g)"],
+          datasets: [{
+            label: "Estimated Daily Macronutrients (grams)",
+            data: [result.math.carbsGrams, result.math.proteinGrams, result.math.fatGrams],
+            backgroundColor: ["#7b42f6", "#16a34a", "#f59e0b"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    });
+
+    document.getElementById("resetInputsBtn").addEventListener("click", () => {
+      redFlagItems.forEach((el) => (el.checked = false));
+      noneOfTheseCb.checked = true;
+      document.getElementById("userAge").value = 22;
+      document.getElementById("userWeight").value = 60;
+      document.getElementById("customItemsInput").value = "";
+      document.getElementById("userQueryInput").value = "";
+      document.querySelector('input[name="goal"][value="balanced"]').checked = true;
+      document.querySelector('input[name="planType"][value="weekly"]').checked = true;
+      document.getElementById("outputCard").classList.add("hidden");
+    });
+
+    renderDynamicControls();
+  </script>
+</body>
+</html>
